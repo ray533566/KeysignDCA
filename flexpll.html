@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlexPLL User's Guide — Keysight</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --bg2:#13161d; --bg3:#1a1e28;
+  --border:#252a38; --border2:#2e3448;
+  --text:#e2e6f0; --text2:#c0c8de; --text3:#8892b0;
+  --accent:#4f8ef7; --accent2:#6dd4a8; --purple:#a87ef5;
+  --amber:#f0a832; --coral:#e8624a; --green:#52c77e;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 80px}
+
+/* Header */
+.hdr{border-bottom:1px solid var(--border);padding:56px 0 44px;margin-bottom:52px;position:relative}
+.hdr::before{content:'';position:absolute;top:0;left:-24px;right:-24px;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--purple),var(--accent2))}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(26px,5vw,42px);font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.sub{font-size:15px;color:var(--text2);max-width:580px;line-height:1.65}
+.badges{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:4px;
+  border:1px solid var(--border2);color:var(--text3)}
+
+/* Download hero */
+.dl-hero{background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  padding:32px 28px;margin-bottom:48px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.dl-icon{font-size:48px;flex-shrink:0}
+.dl-info{flex:1;min-width:200px}
+.dl-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px}
+.dl-meta{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent);color:#fff;font-family:var(--mono);font-size:13px;
+  padding:10px 22px;border-radius:8px;text-decoration:none;border:none;cursor:pointer;
+  transition:opacity .15s;font-weight:500}
+.dl-btn:hover{opacity:.88}
+.dl-btn-secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);margin-left:10px}
+.dl-btn-secondary:hover{background:rgba(79,142,247,.1)}
+.dl-size{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:10px}
+
+/* Section */
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--text3);
+  text-transform:uppercase;margin-bottom:14px}
+.sec-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:8px}
+.sec-desc{font-size:14px;color:var(--text2);line-height:1.65;max-width:640px;margin-bottom:24px}
+hr{border:none;border-top:1px solid var(--border);margin:48px 0}
+
+/* Topic cards grid */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:48px}
+.topic-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:18px 20px;text-decoration:none;display:block;transition:border-color .2s,background .2s}
+.topic-card:hover{border-color:var(--accent);background:var(--bg3)}
+.topic-icon{font-size:22px;margin-bottom:10px}
+.topic-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px}
+.topic-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.topic-count{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:8px}
+
+/* How to use steps */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{font-family:var(--mono);font-size:13px;color:var(--accent2);font-weight:500;
+  min-width:28px;flex-shrink:0;padding-top:2px}
+.step-body{}
+.step-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.step-detail{font-size:13px;color:var(--text2);line-height:1.6}
+.step-code{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--bg3);
+  padding:2px 8px;border-radius:4px;border:1px solid var(--border2);display:inline-block;margin-top:4px}
+
+/* Info card */
+.info-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+.info-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-key{font-family:var(--mono);font-size:12px;color:var(--text3);min-width:140px;flex-shrink:0}
+.info-val{font-size:13px;color:var(--text2)}
+
+/* Nav back */
+.nav-back{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;
+  color:var(--text3);text-decoration:none;margin-bottom:32px;transition:color .15s}
+.nav-back:hover{color:var(--accent)}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding-top:28px;margin-top:56px;
+  font-family:var(--mono);font-size:11px;color:var(--text3);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <a class="nav-back" href="index.html">← Back to SFF_CMIS-5.2</a>
+  <div class="eyebrow">Keysight Technologies · Test &amp; Measurement</div>
+  <h1>FlexPLL User's Guide</h1>
+  <p class="sub">Complete offline documentation for the Keysight FlexPLL phase-locked loop analysis software — quick start, measurements, calibration, SCPI programming, and more.</p>
+  <div class="badges">
+    <span class="badge">FlexPLL</span>
+    <span class="badge">86100D DCA-X</span>
+    <span class="badge">N1000A DCA-X</span>
+    <span class="badge">SCPI</span>
+    <span class="badge">MadCap Flare</span>
+  </div>
+</header>
+
+<!-- ── Download hero ── -->
+<div class="dl-hero">
+  <div class="dl-icon">📦</div>
+  <div class="dl-info">
+    <div class="dl-title">FlexPLL-UG — Complete Documentation Package</div>
+    <div class="dl-meta">Full offline HTML help system including all topics, images, stylesheets, and search index. Extract the zip and open <code style="font-family:var(--mono);font-size:12px;color:var(--accent2)">FlexPLL-UG/FlexPLL-UG.htm</code> in your browser.</div>
+    <!-- Replace GOOGLE_DRIVE_LINK with your actual shared Google Drive link -->
+    <a class="dl-btn" href="GOOGLE_DRIVE_LINK" target="_blank">⬇ Download ZIP from Google Drive</a>
+    <a class="dl-btn dl-btn-secondary" href="GOOGLE_DRIVE_LINK" target="_blank">☁ Open in Drive</a>
+    <div class="dl-size">FlexPLL-UG.zip · 18 MB · ~795 files · Google Drive hosted</div>
+  </div>
+</div>
+
+<!-- ── Quick start ── -->
+<section style="margin-bottom:48px">
+  <div class="sec-label">Getting started</div>
+  <h2 class="sec-title">How to use this documentation</h2>
+  <p class="sec-desc">The FlexPLL User's Guide is a self-contained HTML help system. Once downloaded and extracted, it runs entirely offline in any modern browser.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-title">Download and extract</div>
+        <div class="step-detail">Click the Download button above and save <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">FlexPLL-UG.zip</code> to your computer. Extract the zip — you will get a <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">FlexPLL-UG/</code> folder.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-title">Open the entry point</div>
+        <div class="step-detail">Open the main file in your browser:</div>
+        <span class="step-code">FlexPLL-UG/FlexPLL-UG.htm</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-title">Use the built-in navigation</div>
+        <div class="step-detail">The help system includes a full table of contents, search, and index. Use the left sidebar to browse topics or the search bar to find specific content.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-title">Context-sensitive help</div>
+        <div class="step-detail">When using FlexPLL software, press <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">F1</code> or click Help buttons to jump directly to the relevant topic in the opened help system.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── Contents overview ── -->
+<section style="margin-bottom:48px">
+  <div class="sec-label">Documentation contents</div>
+  <h2 class="sec-title">What's inside</h2>
+  <p class="sec-desc">The FlexPLL User's Guide covers setup, calibration, measurements, and remote programming.</p>
+  <div class="topics">
+    <a class="topic-card" href="#">
+      <div class="topic-icon">⚡</div>
+      <div class="topic-title">Quick Start</div>
+      <div class="topic-desc">Connect hardware, configure source &amp; receiver, run calibration, and make your first measurement in 7 steps.</div>
+      <div class="topic-count">7 guided steps</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">📐</div>
+      <div class="topic-title">Measurements</div>
+      <div class="topic-desc">Bandwidth, peaking, flatness, gain vs frequency, pole/zero frequency, and average measurements.</div>
+      <div class="topic-count">11 measurement types</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">🔧</div>
+      <div class="topic-title">Calibration</div>
+      <div class="topic-desc">Response calibration with and without DUT, calibration modules, and fixture de-skew procedures.</div>
+      <div class="topic-count">Full cal workflow</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">⚙️</div>
+      <div class="topic-title">Setup Dialogs</div>
+      <div class="topic-desc">Source, receiver, acquisition, response, memory, display, and PLL model settings reference.</div>
+      <div class="topic-count">8 dialog references</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">💻</div>
+      <div class="topic-title">SCPI Programming</div>
+      <div class="topic-desc">Remote interface setup, SCPI command tree, SCPI recorder, and server configuration for automated test.</div>
+      <div class="topic-count">Full SCPI reference</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">⚠️</div>
+      <div class="topic-title">Error Messages</div>
+      <div class="topic-desc">Complete error code reference — 000 through 410 — with cause and resolution for each message.</div>
+      <div class="topic-count">~80 error codes</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">🔑</div>
+      <div class="topic-title">Licenses</div>
+      <div class="topic-desc">PathWave and legacy license management, transportable license procedures, and feature keys.</div>
+      <div class="topic-count">License guide</div>
+    </a>
+    <a class="topic-card" href="#">
+      <div class="topic-icon">🔌</div>
+      <div class="topic-title">Connector Care</div>
+      <div class="topic-desc">RF connector care, cleaning procedures for 1mm, 1.85mm, 2.92mm, 3.5mm, and SMA connectors.</div>
+      <div class="topic-count">Electrical &amp; optical</div>
+    </a>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── File info ── -->
+<section style="margin-bottom:48px">
+  <div class="sec-label">Package details</div>
+  <h2 class="sec-title">Documentation package info</h2>
+  <div class="info-card">
+    <div class="info-row"><span class="info-key">Product</span><span class="info-val">Keysight FlexPLL Phase-Locked Loop Analysis Software</span></div>
+    <div class="info-row"><span class="info-key">Document type</span><span class="info-val">MadCap Flare HTML5 Web Help (offline)</span></div>
+    <div class="info-row"><span class="info-key">Entry point</span><span class="info-val" style="font-family:var(--mono);font-size:12px;color:var(--accent2)">FlexPLL-UG/FlexPLL-UG.htm</span></div>
+    <div class="info-row"><span class="info-key">Compatible hardware</span><span class="info-val">86100D DCA-X, N1000A DCA-X, N1010A Software</span></div>
+    <div class="info-row"><span class="info-key">Topics</span><span class="info-val">~150 HTML topics across Quick Start, Measurements, Calibration, Programming, Messages</span></div>
+    <div class="info-row"><span class="info-key">Package size</span><span class="info-val">18 MB (zip) · 26 MB (extracted) · 795 files</span></div>
+    <div class="info-row"><span class="info-key">Storage</span><span class="info-val">Hosted on Google Drive · downloaded to run offline</span></div>
+    <div class="info-row"><span class="info-key">Related instruments</span><span class="info-val">Keysight 81160A, M8020A / M8041A J-BERT, M8199A</span></div>
+  </div>
+</section>
+
+<footer>
+  <span>FlexPLL User's Guide — Keysight Technologies</span>
+  <span>Hosted via Google Drive</span>
+  <span>Part of ray533566 / SFF_CMIS-5.2 · 2026</span>
+</footer>
+
+</div>
+</body>
+</html>

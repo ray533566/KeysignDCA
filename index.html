@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFF_CMIS-5.2 — Optical Transceiver Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --bg2:#13161d; --bg3:#1a1e28;
+  --border:#252a38; --border2:#2e3448;
+  --text:#e2e6f0; --text2:#c0c8de; --text3:#8892b0;
+  --accent:#4f8ef7; --accent2:#6dd4a8; --purple:#a87ef5;
+  --amber:#f0a832;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px 80px}
+.hdr{border-bottom:1px solid var(--border);padding:56px 0 44px;margin-bottom:56px;position:relative}
+.hdr::before{content:'';position:absolute;top:0;left:-24px;right:-24px;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--purple),var(--accent2))}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.sub{font-size:15px;color:var(--text2);max-width:540px;line-height:1.65}
+.badges{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid var(--border2);color:var(--text3)}
+
+.preview{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:48px}
+.preview img{width:100%;display:block}
+.preview-footer{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)}
+.preview-label{font-family:var(--mono);font-size:12px;color:var(--text3)}
+
+/* Section label */
+.section-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--text3);
+  text-transform:uppercase;margin-bottom:16px}
+
+/* ── Cards: 2-col for CMIS, full-width for external ── */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;
+  text-decoration:none;display:block;transition:border-color .2s,background .2s}
+.card:hover{border-color:var(--accent);background:var(--bg3)}
+.card-icon{font-size:24px;margin-bottom:12px}
+.card-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:6px}
+.card-desc{font-size:13px;color:var(--text2);line-height:1.55}
+.card-link{font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:12px;display:block}
+
+/* External / wide card */
+.card-wide{grid-column:1/-1;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:12px;padding:24px;text-decoration:none;display:flex;align-items:center;
+  gap:20px;transition:border-color .2s,background .2s;flex-wrap:wrap}
+.card-wide:hover{border-color:var(--amber);background:var(--bg3)}
+.card-wide .card-icon{font-size:32px;flex-shrink:0;margin-bottom:0}
+.card-wide-body{flex:1;min-width:200px}
+.card-wide .card-title{font-size:15px}
+.card-wide .card-desc{font-size:13px}
+.card-wide .card-link{color:var(--amber);font-size:11px}
+.card-wide-badge{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:4px;
+  border:1px solid var(--amber);color:var(--amber);background:rgba(240,168,50,.08);
+  display:inline-block;margin-left:8px;vertical-align:middle}
+
+.toc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px 24px}
+.toc-list{list-style:none}
+.toc-list li{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--border)}
+.toc-list li:last-child{border-bottom:none}
+.toc-list a{color:var(--text2);text-decoration:none;font-size:14px;transition:color .15s}
+.toc-list a:hover{color:var(--accent)}
+.toc-num{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:24px}
+.toc-page{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto}
+
+footer{border-top:1px solid var(--border);padding-top:28px;margin-top:56px;
+  font-family:var(--mono);font-size:11px;color:var(--text3);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <div class="eyebrow">SFF Committee · CMIS 5.2</div>
+  <h1>Optical Transceiver Protocol Reference</h1>
+  <p class="sub">Complete protocol documentation for QSFP-DD / OSFP / SFP-DD transceivers — memory map, state machines, application select, VDM diagnostics, and CDB firmware update.</p>
+  <div class="badges">
+    <span class="badge">QSFP-DD</span>
+    <span class="badge">OSFP</span>
+    <span class="badge">SFP-DD</span>
+    <span class="badge">I²C / SMBus</span>
+    <span class="badge">Rev 5.2</span>
+  </div>
+</header>
+
+<!-- Animation preview -->
+<div class="preview">
+  <img src="cmis52_animation_opt.gif" alt="CMIS 5.2 protocol animation — Module SM, Data Path, CDB flow">
+  <div class="preview-footer">
+    <span class="preview-label">Protocol animation — Module SM · Data Path · CDB flow</span>
+    <a href="cmis52_animated.html" style="font-family:var(--mono);font-size:12px;color:var(--accent);text-decoration:none">
+      Open interactive ↗
+    </a>
+  </div>
+</div>
+
+<!-- ── CMIS Cards ── -->
+<div class="section-label">CMIS 5.2 Documentation</div>
+<div class="cards" style="margin-bottom:48px">
+  <a class="card" href="cmis52_reference.html">
+    <div class="card-icon">📖</div>
+    <div class="card-title">Protocol Reference</div>
+    <div class="card-desc">Full static reference — memory map, page table, state machine diagrams, VDM structure, CDB command codes.</div>
+    <span class="card-link">cmis52_reference.html ↗</span>
+  </a>
+  <a class="card" href="cmis52_animated.html">
+    <div class="card-icon">▶</div>
+    <div class="card-title">Protocol Animator</div>
+    <div class="card-desc">Auto-cycling interactive animation of Module SM power-up, Data Path activation, and CDB mailbox flow.</div>
+    <span class="card-link">cmis52_animated.html ↗</span>
+  </a>
+
+  <!-- ── FlexPLL wide card ── -->
+  <a class="card-wide" href="flexpll.html">
+    <div class="card-icon">📦</div>
+    <div class="card-wide-body">
+      <div class="card-title">FlexPLL User's Guide <span class="card-wide-badge">Google Drive</span></div>
+      <div class="card-desc">Keysight FlexPLL offline documentation — quick start, measurements, calibration, SCPI programming, and error messages. Download the complete HTML help package (18 MB) from Google Drive.</div>
+      <span class="card-link">flexpll.html — download page ↗</span>
+    </div>
+  </a>
+</div>
+
+<!-- TOC -->
+<div class="section-label">Contents — CMIS 5.2</div>
+<div class="toc">
+  <ul class="toc-list">
+    <li><span class="toc-num">01</span><a href="cmis52_reference.html#mem-map">Memory map architecture</a><span class="toc-page">Lower 0–127 · Upper 128–255</span></li>
+    <li><span class="toc-num">02</span><a href="cmis52_reference.html#page-ref">Page reference table</a><span class="toc-page">00h–FFh</span></li>
+    <li><span class="toc-num">03</span><a href="cmis52_reference.html#module-sm">Module state machine</a><span class="toc-page">Lower byte 3 [2:0]</span></li>
+    <li><span class="toc-num">04</span><a href="cmis52_reference.html#dp-sm">Data path state machine</a><span class="toc-page">Lower byte 26</span></li>
+    <li><span class="toc-num">05</span><a href="cmis52_reference.html#app-select">Application select procedure</a><span class="toc-page">Page 10h AppSel</span></li>
+    <li><span class="toc-num">06</span><a href="cmis52_reference.html#vdm">VDM — Page 20h structure</a><span class="toc-page">32 observables</span></li>
+    <li><span class="toc-num">07</span><a href="cmis52_reference.html#cdb">CDB protocol flow</a><span class="toc-page">Page 09h / 04h</span></li>
+    <li><span class="toc-num">08</span><a href="cmis52_reference.html#cdb-codes">CDB command code reference</a><span class="toc-page">0x0000–0xFFFF</span></li>
+  </ul>
+</div>
+
+<footer>
+  <span>CMIS 5.2 — SFF Committee</span>
+  <span>QSFP-DD · OSFP · SFP-DD</span>
+  <span>github.io reference · 2026</span>
+</footer>
+</div>
+</body>
+</html>
