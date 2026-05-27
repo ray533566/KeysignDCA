@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlexDCA User's Guide — Keysight Technologies</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',Arial,sans-serif;font-size:15px;line-height:1.6;
+  color:#1a1a1a;background:#fff;min-height:100vh}
+
+/* ── Loading overlay ── */
+#loading{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:9999;gap:16px;
+  transition:opacity .4s}
+#loading.hide{opacity:0;pointer-events:none}
+.spinner{width:36px;height:36px;border:3px solid #eee;border-top-color:#c8102e;
+  border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:13px;color:#888;font-family:'Source Code Pro',monospace}
+
+/* ── Top bar ── */
+.topbar{background:#3d3d3d;padding:0 32px;display:flex;align-items:center;
+  justify-content:space-between;height:68px;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.logo{display:flex;align-items:center;gap:0;text-decoration:none;flex-shrink:0}
+.logo svg{height:38px;width:auto}
+.search-wrap{display:flex;align-items:center;gap:0;border-radius:24px;
+  overflow:hidden;background:#f5f5f5;border:2px solid #d0d0d0;width:260px}
+.search-wrap input{border:none;background:transparent;padding:7px 16px;font-size:14px;
+  width:100%;outline:none;font-family:inherit;color:#333}
+.search-wrap input::placeholder{color:#aaa}
+.search-wrap button{background:transparent;border:none;border-left:1px solid #d0d0d0;
+  padding:7px 13px;cursor:pointer;font-size:16px;color:#666;transition:color .15s}
+.search-wrap button:hover{color:#c8102e}
+
+/* ── Nav bar ── */
+.navbar{background:#3d3d3d;border-top:1px solid #555;padding:0 24px;
+  display:flex;align-items:stretch;gap:0;overflow-x:auto}
+.navbar a{color:#d8d8d8;text-decoration:none;padding:0 18px;font-size:14px;font-weight:400;
+  display:flex;align-items:center;height:42px;white-space:nowrap;
+  border-right:1px solid #555;transition:background .15s,color .15s;
+  position:relative}
+.navbar a.active,.navbar a:hover{color:#fff;background:#555}
+.navbar a.active::after{content:'';position:absolute;bottom:0;left:0;right:0;
+  height:3px;background:#c8102e}
+
+/* ── Title banner ── */
+.title-banner{background:linear-gradient(180deg,#484848 0%,#3a3a3a 100%);
+  padding:24px 40px 22px;border-left:5px solid #c8102e}
+.title-banner h1{font-size:30px;font-weight:700;color:#fff;margin-bottom:3px;
+  letter-spacing:-.01em}
+.title-banner .subtitle{font-size:15px;color:#c0c0c0;font-weight:300}
+
+/* ── Content area ── */
+.content-wrap{display:flex;position:relative}
+.content{flex:1;padding:36px 48px 56px;max-width:1000px}
+
+/* ── Right floating buttons (like original) ── */
+.right-buttons{position:sticky;top:120px;width:56px;flex-shrink:0;
+  padding-top:20px;display:flex;flex-direction:column;gap:3px;align-self:flex-start}
+.rb{writing-mode:vertical-rl;transform:rotate(180deg);
+  background:#4a7c4e;color:#fff;font-size:11.5px;font-weight:600;
+  padding:12px 6px;cursor:pointer;border-radius:3px 0 0 3px;
+  text-decoration:none;white-space:nowrap;border:none;
+  transition:filter .15s;letter-spacing:.03em}
+.rb:hover{filter:brightness(1.15)}
+.rb.home-topic{background:#8a6a10}
+.rb.osc{background:#2a6090}
+.rb.jitter{background:#6a3a90}
+
+/* ── Content typography ── */
+.content p{margin-bottom:16px;color:#1a1a1a;line-height:1.75;font-size:15px}
+.content h2{font-size:19px;font-weight:700;color:#1a1a1a;
+  margin:32px 0 12px;border-bottom:2px solid #c8102e;padding-bottom:7px;
+  display:inline-block}
+.content h3{font-size:15.5px;font-weight:700;color:#1a1a1a;margin:22px 0 8px}
+.content ul{margin:10px 0 18px;padding-left:0;list-style:none}
+.content ul li{padding:4px 0 4px 20px;font-size:15px;color:#1a1a1a;
+  line-height:1.65;position:relative}
+.content ul li::before{content:'▪';position:absolute;left:0;color:#c8102e;
+  font-size:10px;top:8px}
+.content code{font-family:'Source Code Pro',monospace;font-size:13px;
+  background:#f0f0f0;padding:1px 6px;border-radius:2px;
+  color:#c8102e;border:1px solid #e0e0e0}
+.content em{font-style:italic;color:#333}
+.content strong{font-weight:700}
+a{color:#c8102e;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── Download callout ── */
+.dl-box{background:#fafafa;border:1px solid #ddd;border-left:4px solid #c8102e;
+  border-radius:3px;padding:22px 26px;margin:8px 0 28px}
+.dl-box h3{color:#c8102e;font-size:13.5px;font-weight:700;margin-bottom:9px;
+  text-transform:uppercase;letter-spacing:.06em}
+.dl-box p{font-size:14px;color:#444;margin-bottom:14px;line-height:1.6}
+.dl-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;
+  padding:9px 20px;border-radius:2px;text-decoration:none;cursor:pointer;
+  transition:filter .15s;font-family:inherit;border:none}
+.btn:hover{filter:brightness(.9);text-decoration:none}
+.btn-red{background:#c8102e;color:#fff}
+.btn-outline{background:#fff;color:#c8102e;border:2px solid #c8102e}
+.dl-note{font-size:12.5px;color:#888;margin-top:2px}
+
+/* ── Ecosystem image grid ── */
+.eco-grid{display:flex;gap:32px;flex-wrap:wrap;margin:24px 0 32px;align-items:flex-start}
+.eco-item{text-align:center;flex:1;min-width:160px}
+.eco-img{width:100%;max-width:220px;background:linear-gradient(135deg,#1a2a3a,#2a3a5a);
+  border-radius:6px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;border:1px solid #3a4a6a;overflow:hidden;position:relative}
+.eco-img-label{font-size:22px}
+.eco-caption{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:2px}
+.eco-sub{font-size:12.5px;color:#666}
+
+/* ── Note box ── */
+.note-box{background:#fffbf0;border:1px solid #f0d060;border-left:4px solid #f0a820;
+  border-radius:3px;padding:14px 18px;margin:16px 0;font-size:14px;color:#5a4000;line-height:1.65}
+.note-box strong{color:#8a5c00}
+
+/* ── Breadcrumb ── */
+.breadcrumb{font-size:12.5px;color:#888;margin-bottom:22px}
+.breadcrumb a{color:#c8102e}
+.breadcrumb span{margin:0 6px;color:#ccc}
+
+/* ── Footer ── */
+footer{background:#2a2a2a;color:#aaa;font-size:12px;padding:20px 40px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  border-top:3px solid #c8102e}
+footer a{color:#c8c8c8;text-decoration:none}
+footer a:hover{color:#fff}
+
+/* ── Responsive ── */
+@media(max-width:700px){
+  .content{padding:24px 20px 40px}
+  .right-buttons{display:none}
+  .topbar{padding:0 16px}
+  .search-wrap{width:160px}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading content from Google Sheets…</div>
+</div>
+
+<!-- ── Top bar ── -->
+<div class="topbar">
+  <a class="logo" href="index.html">
+    <svg viewBox="0 0 220 48" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="4,24 14,24 18,10 24,38 30,10 36,38 40,24 52,24"
+        fill="none" stroke="#c8102e" stroke-width="3.5"
+        stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="60" y="20" font-family="Arial,sans-serif" font-size="15" font-weight="800"
+        fill="#ffffff" letter-spacing="1">KEYSIGHT</text>
+      <text x="60" y="35" font-family="Arial,sans-serif" font-size="9" font-weight="400"
+        fill="#aaaaaa" letter-spacing="2.5">TECHNOLOGIES</text>
+    </svg>
+  </a>
+  <div class="search-wrap">
+    <input type="text" placeholder="Search" id="searchInput">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+</div>
+
+<!-- ── Nav bar (populated from Sheets) ── -->
+<nav class="navbar" id="navbar"></nav>
+
+<!-- ── Title banner ── -->
+<div class="title-banner">
+  <h1 id="pageTitle">FlexDCA User's Guide</h1>
+  <div class="subtitle" id="pageSubtitle">For sampling oscilloscope products</div>
+</div>
+
+<!-- ── Content + right buttons ── -->
+<div class="content-wrap">
+  <main class="content" id="mainContent">
+    <div class="breadcrumb">
+      <a href="index.html">Keysight Resource Hub</a>
+      <span>›</span>
+      <span id="breadcrumbTitle">FlexDCA User's Guide</span>
+    </div>
+    <!-- Dynamic content injected here -->
+  </main>
+
+  <div class="right-buttons">
+    <a class="rb home-topic" id="rb-home" href="#">Home Topic</a>
+    <a class="rb osc"        id="rb-osc"  href="#">Oscilloscope</a>
+    <a class="rb jitter"     id="rb-jit"  href="#">Jitter</a>
+  </div>
+</div>
+
+<footer>
+  <span id="footerLeft">Keysight Technologies — FlexDCA User's Guide</span>
+  <span>
+    <a id="footerDriveLink" href="#" target="_blank">Download full docs ↗</a>
+    &nbsp;·&nbsp;
+    <a href="index.html">Resource Hub</a>
+  </span>
+  <span id="footerRight">N1000A · 86100D · N1010A</span>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   CONFIGURATION — paste your published Google Sheet CSV URL below
+   Steps to get it:
+   1. Open your Google Sheet
+   2. File → Share → Publish to web
+   3. Choose Sheet1, CSV format, click Publish
+   4. Copy the URL and paste it here
+   ══════════════════════════════════════════════════════ */
+const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_PUBLISHED_CSV_URL";
+
+/* ── Fallback content (shown if Sheet not yet configured) ── */
+const FALLBACK = {
+  title:      "FlexDCA User's Guide",
+  subtitle:   "For sampling oscilloscope products",
+  drive_link: "https://drive.google.com/drive/folders/1BB2NzcdPx-5d5KKI5v012LYaATftAOvf?usp=drive_link",
+  nav: ["Home","Quick Start","File","Setup","Scope","Eye","Jitter","TDR","Meas","Tools","Apps","About"],
+  overview: `This help system documents the FlexDCA application that powers the N1000A DCA-X, 86100D DCA-X,
+N109x and N107x-series DCA-M modules, and N1010A FlexDCA software on a PC. FlexDCA includes the
+Graphical User Interface (GUI) for these products, which is documented in this help, and the remote
+control SCPI interface which is documented in the <em>FlexDCA Programmer's Guide</em> help.`,
+  eco_text: `The following picture illustrates the FlexDCA ecosystem where a wide variety of connections
+and setups are possible. From a PC, DCA-X instruments can be connected via LAN or USB. DCA-M
+instruments must be connected using USB. FlexDCA can also control specific Arbitrary Waveform
+Generators (AWG) or an Infiniium UXR oscilloscope. FlexDCA even includes a collection of simulated modules.`,
+  compatible: "N1000A DCA-X · 86100D DCA-X · N109x DCA-M · N107x DCA-M · N1010A PC Software",
+  footer_left: "Keysight Technologies — FlexDCA User's Guide",
+  footer_right: "N1000A · 86100D · N1010A",
+  rb_home:   "Home Topic",
+  rb_osc:    "Oscilloscope",
+  rb_jitter: "Jitter"
+};
+
+/* ══ CSV parser ══ */
+function parseCSV(text) {
+  const rows = {};
+  text.split('\n').forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    const sep = line.indexOf(',');
+    if (sep < 0) return;
+    const key = line.substring(0, sep).trim().replace(/^"|"$/g,'').toLowerCase();
+    const val = line.substring(sep + 1).trim().replace(/^"|"$/g,'');
+    if (key) rows[key] = val;
+  });
+  return rows;
+}
+
+/* ══ Render page from data object ══ */
+function renderPage(d) {
+  // Title
+  document.title = (d.title || FALLBACK.title) + ' — Keysight Technologies';
+  document.getElementById('pageTitle').textContent    = d.title    || FALLBACK.title;
+  document.getElementById('pageSubtitle').textContent = d.subtitle || FALLBACK.subtitle;
+  document.getElementById('breadcrumbTitle').textContent = d.title || FALLBACK.title;
+
+  // Nav
+  const navItems = d.nav ? d.nav.split('|').map(s=>s.trim()) : FALLBACK.nav;
+  const navbar = document.getElementById('navbar');
+  navbar.innerHTML = navItems.map((item, i) =>
+    `<a href="#section-${item.toLowerCase()}" ${i===0?'class="active"':''}
+        onclick="setActive(this)">${item}</a>`
+  ).join('');
+
+  // Drive link
+  const driveLink = d.drive_link || FALLBACK.drive_link;
+  document.getElementById('footerDriveLink').href = driveLink;
+
+  // Footer
+  document.getElementById('footerLeft').textContent  = d.footer_left  || FALLBACK.footer_left;
+  document.getElementById('footerRight').textContent = d.footer_right || FALLBACK.footer_right;
+
+  // Right buttons
+  document.getElementById('rb-home').textContent = d.rb_home   || FALLBACK.rb_home;
+  document.getElementById('rb-osc').textContent  = d.rb_osc    || FALLBACK.rb_osc;
+  document.getElementById('rb-jit').textContent  = d.rb_jitter || FALLBACK.rb_jitter;
+
+  // Main content
+  const mc = document.getElementById('mainContent');
+  const overview = d.overview || FALLBACK.overview;
+  const ecoText  = d.eco_text || FALLBACK.eco_text;
+  const compatible = d.compatible || FALLBACK.compatible;
+
+  // Build content HTML
+  mc.innerHTML = `
+    <div class="breadcrumb">
+      <a href="index.html">Keysight Resource Hub</a>
+      <span>›</span>
+      <span>${d.title || FALLBACK.title}</span>
+    </div>
+
+    <div class="dl-box">
+      <h3>⬇ Full Documentation Package — Google Drive</h3>
+      <p>The complete FlexDCA User's Guide is an offline MadCap Flare HTML help system.
+         Download the folder, then open <code>FlexDCA-UG.htm</code> in your browser
+         to use the full built-in search, TOC, and index.</p>
+      <div class="dl-btns">
+        <a class="btn btn-red" href="${driveLink}" target="_blank">⬇ Download from Google Drive</a>
+        <a class="btn btn-outline" href="${driveLink}" target="_blank">☁ Open folder in Drive</a>
+      </div>
+      <p class="dl-note">Entry point after extraction: <code>FlexDCA-UG / FlexDCA-UG.htm</code> — runs entirely offline in any modern browser.</p>
+    </div>
+
+    <p>${overview}</p>
+    <p>${ecoText}</p>
+
+    <h2 id="section-scope">FlexDCA Ecosystem</h2>
+    <div class="eco-grid">
+      <div class="eco-item">
+        <div class="eco-img">
+          <span class="eco-img-label">🖥️</span>
+        </div>
+        <div class="eco-caption">FlexDCA on DCA-X</div>
+        <div class="eco-sub">(N1000A or 86100D)</div>
+      </div>
+      <div class="eco-item">
+        <div class="eco-img">
+          <span class="eco-img-label">💻</span>
+        </div>
+        <div class="eco-caption">FlexDCA on PC</div>
+        <div class="eco-sub">(N1010A Software)</div>
+      </div>
+      <div class="eco-item">
+        <div class="eco-img">
+          <span class="eco-img-label">⌨️</span>
+        </div>
+        <div class="eco-caption">Program on PC</div>
+        <div class="eco-sub">(SCPI / LAN / USB)</div>
+      </div>
+    </div>
+
+    <h2 id="section-quickstart">Quick Start</h2>
+    <p>To begin using FlexDCA, connect your instrument and launch the software:</p>
+    <ul>
+      <li>Connect the DCA-X via LAN or USB, or DCA-M via USB to your PC.</li>
+      <li>Launch FlexDCA from the instrument front panel or install N1010A on a PC.</li>
+      <li>Use <strong>File &gt; Connect to Instrument</strong> to establish the connection.</li>
+      <li>Configure channels in the <strong>Setup</strong> menu for your measurement type.</li>
+      <li>Press <strong>Run</strong> to begin data acquisition.</li>
+    </ul>
+
+    <h2 id="section-meas">Measurement Capabilities</h2>
+    <ul>
+      <li><strong>Scope</strong> — Waveform acquisition, timebase, vertical scaling, triggering.</li>
+      <li><strong>Eye</strong> — Eye diagram, eye mask test, eye height, eye width, crossing %.</li>
+      <li><strong>Jitter</strong> — Jitter separation (RJ, DJ, TJ), bathtub curves, BERT scan.</li>
+      <li><strong>TDR</strong> — Time domain reflectometry for impedance profiling and discontinuity detection.</li>
+      <li><strong>Meas</strong> — Automated measurements: rise/fall time, amplitude, frequency, SNR, extinction ratio.</li>
+    </ul>
+
+    <h2 id="section-tools">Tools &amp; Remote Control</h2>
+    <p>FlexDCA includes a full <strong>SCPI remote control interface</strong> documented in the
+       separate <em>FlexDCA Programmer's Guide</em>. LAN and USB connections are supported for
+       automated test sequences from any SCPI-compatible environment.</p>
+    <ul>
+      <li>SCPI command tree via LAN (VXI-11 or HiSLIP) or USB (USBTMC)</li>
+      <li>Keysight IO Libraries Suite for instrument discovery and control</li>
+      <li>Compatible with Python, MATLAB, LabVIEW, and BenchVue</li>
+    </ul>
+
+    <h2 id="section-about">Compatible Hardware</h2>
+    <p>${compatible}</p>
+    <ul>
+      <li><strong>N1000A DCA-X</strong> — Wide-bandwidth sampling oscilloscope mainframe</li>
+      <li><strong>86100D DCA-X</strong> — Wide-bandwidth sampling oscilloscope mainframe</li>
+      <li><strong>N109x / N107x DCA-M</strong> — Modular sampling oscilloscope heads</li>
+      <li><strong>N1010A</strong> — FlexDCA software for PC (offline / simulation mode)</li>
+    </ul>
+
+    <div class="note-box">
+      <strong>Note:</strong> The remote SCPI interface is documented separately in the
+      <em>FlexDCA Programmer's Guide</em>. Press <strong>F1</strong> or click any Help button
+      inside FlexDCA to jump to the context-sensitive topic.
+    </div>
+  `;
+}
+
+/* ══ Active nav ══ */
+function setActive(el) {
+  document.querySelectorAll('.navbar a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ══ Search stub ══ */
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (q) alert(`Search for "${q}" — connect the full offline docs to use built-in search.`);
+}
+
+/* ══ Main: fetch Sheet or use fallback ══ */
+async function init() {
+  let data = {};
+
+  if (SHEET_CSV_URL && SHEET_CSV_URL !== 'YOUR_GOOGLE_SHEET_PUBLISHED_CSV_URL') {
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      if (res.ok) {
+        const text = await res.text();
+        data = parseCSV(text);
+      }
+    } catch(e) {
+      console.warn('Could not load Google Sheet, using fallback content.', e);
+    }
+  }
+
+  renderPage(data);
+
+  // Hide loading
+  const loading = document.getElementById('loading');
+  loading.classList.add('hide');
+  setTimeout(() => loading.remove(), 500);
+}
+
+init();
+</script>
+</body>
+</html>
